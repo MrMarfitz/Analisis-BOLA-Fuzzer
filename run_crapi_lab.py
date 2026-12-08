@@ -6,6 +6,7 @@ from urllib.request import urlopen
 APP = Path(__file__).resolve().parent
 SERVICES = ['postgresdb','mongodb','mailhog','api.mypremiumdealership.com','chromadb',
             'crapi-identity','crapi-community','crapi-workshop','crapi-chatbot','crapi-web']
+EXPECTED_IDENTITY_IMAGE = 'crapi/crapi-identity:1.1.6'
 
 def docker(*args):
     r = subprocess.run(['docker',*args],capture_output=True,text=True,timeout=30)
@@ -29,12 +30,22 @@ def wait(name):
         time.sleep(2)
     raise RuntimeError(name+' belum sehat. Periksa Docker Desktop; data tidak direset.')
 
+def require_supported_identity(infos):
+    identity = next(info for info in infos if info['Name'].lstrip('/') == 'crapi-identity')
+    actual = identity['Config']['Image']
+    if actual != EXPECTED_IDENTITY_IMAGE:
+        raise RuntimeError(
+            'Runtime identity crAPI tidak didukung: '+actual+'. Gunakan '+EXPECTED_IDENTITY_IMAGE+
+            ' untuk jalur lokasi kendaraan; image latest yang diuji sebelumnya menggantung.'
+        )
+
 def main():
     parser=argparse.ArgumentParser();parser.add_argument('--check',action='store_true')
     args=parser.parse_args()
     docker('info','--format','{{.ServerVersion}}')
     # Check all containers and loopback bindings before any start operation.
     infos=json.loads(docker('inspect',*SERVICES))
+    require_supported_identity(infos)
     for info in infos:
         for bindings in (info['HostConfig'].get('PortBindings') or {}).values():
             for binding in bindings or []:

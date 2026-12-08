@@ -51,6 +51,11 @@ function setup() {
   assert.equal(t.run('currentStep'),1);assert.equal(t.element('#baseUrl').attrs['aria-invalid'],'true');
   t=setup();t.element('#userBEmail').value='A';assert.throws(()=>t.run('collectConfig()'),/berbeda/);
   t=setup();t.run('showStep(4)');assert.ok(!t.element('#reviewSummary').innerHTML.includes('fixture'),'password absent from review');
+  assert.equal(t.element('#prevStepButton').hidden,false);assert.equal(t.element('#nextStepButton').hidden,true);
+  t=setup();assert.equal(t.element('#prevStepButton').hidden,true);assert.equal(t.element('#nextStepButton').hidden,false);
+  t.run('navigateStep(currentStep+1)');assert.equal(t.run('currentStep'),2);assert.equal(t.element('#prevStepButton').hidden,false);assert.equal(t.element('#nextStepButton').hidden,false);
+  t.run('navigateStep(0)');assert.equal(t.run('currentStep'),2);
+  t.run('navigateStep(currentStep-1)');assert.equal(t.run('currentStep'),1);assert.equal(t.element('#prevStepButton').hidden,true);
   t=setup();t.run('switchTab("evaluation")');assert.equal(t.element('#panel-config').hidden,true);assert.equal(t.element('#panel-evaluation').hidden,false);
   t.element('#userAEmail').value='changed';t.run('switchTab("config")');assert.equal(t.element('#userAEmail').value,'changed','tab switch preserves configuration');
   t=setup();t.element('#labPreset').value='public';t.element('#groundTruth').value='{"old":true}';t.run('loadPreset()');

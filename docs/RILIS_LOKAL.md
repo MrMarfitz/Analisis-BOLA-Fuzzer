@@ -23,6 +23,8 @@ Jika port 8081 masih menjalankan versi lama, tutup proses launcher lama lalu jal
 
 Scanner terdiri atas dashboard dan engine Python. crAPI adalah target lab terpisah; Docker menjalankan layanan target. Halaman crAPI tidak perlu tetap terbuka di browser. `Mulai-crAPI-Lab.cmd` menyalakan kembali container crAPI yang telah dipasang dengan nama standar dan port loopback. Launcher tidak memasang Docker, mengunduh image, membuat akun, atau menghapus data.
 
+Untuk jalur lokasi kendaraan yang divalidasi pada rilis ini, container `crapi-identity` harus dipin ke `crapi/crapi-identity:1.1.6`. Launcher menolak image lain dengan pesan yang jelas, karena image `latest` yang diuji sebelumnya menggantung saat endpoint lokasi kendaraan dibaca. Pemeriksaan ini melindungi reproduksibilitas; ia tidak mengubah container atau volume.
+
 ## Status rilis dan penelitian
 
 Paket ini adalah rilis aplikasi lokal dengan cakupan terbatas yang disebutkan di atas. Kesiapan rilis ditentukan dari pemeriksaan fungsi dan alur penggunaan. Persetujuan sempro, penerimaan kebaruan, dan evaluasi utama merupakan proses penelitian terpisah. Tidak ada klaim bahwa seluruh jenis BOLA, format respons, atau aturan bisnis dapat diuji otomatis.

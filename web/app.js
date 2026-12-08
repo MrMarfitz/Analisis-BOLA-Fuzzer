@@ -55,10 +55,11 @@ function displayError(error) {
 function showStep(step) {
   currentStep=step;
   for(let n=1;n<=4;n++) {$('#step-'+n).hidden=n!==step;const b=$('[data-step="'+n+'"]');if(n===step)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');}
+  $('#prevStepButton').hidden=step<=1;$('#nextStepButton').hidden=step>=4;
   if(step===4) renderReview();
 }
 function navigateStep(next) {
-  if(scanRunning)return;clearValidation();
+  if(scanRunning||next<1||next>4)return;clearValidation();
   try {if(next>currentStep)for(let n=1;n<next;n++)validateStep(n);showStep(next);$('#step-'+next).scrollIntoView({block:'start',behavior:'instant'});}catch(e){displayError(e);}
 }
 function loadPreset() {
@@ -269,6 +270,8 @@ $('#scanForm').addEventListener('submit',runConfiguredScan);
 $('#clearButton').addEventListener('click',clearResults);$('#discoverButton').addEventListener('click',discoverCandidates);
 $$('[data-tab]').forEach(b=>{b.addEventListener('click',()=>switchTab(b.dataset.tab));b.addEventListener('keydown',e=>{const tabs=['config','results','evaluation'];if(['ArrowLeft','ArrowRight','Home','End'].includes(e.key)){e.preventDefault();const i=tabs.indexOf(currentTab);switchTab(e.key==='Home'?tabs[0]:e.key==='End'?tabs[2]:tabs[(i+(e.key==='ArrowRight'?1:2))%3],true);}});});
 $$('[data-step]').forEach(b=>b.addEventListener('click',()=>navigateStep(Number(b.dataset.step))));
+$('#prevStepButton').addEventListener('click',()=>navigateStep(currentStep-1));
+$('#nextStepButton').addEventListener('click',()=>navigateStep(currentStep+1));
 $('#loadPreset').addEventListener('click',loadPreset);
 $('#preflightButton').addEventListener('click',preflight);
 $('#exportConfigButton').addEventListener('click',exportConfiguration);
